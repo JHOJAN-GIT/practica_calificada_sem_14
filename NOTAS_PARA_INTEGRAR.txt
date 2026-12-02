@@ -1,0 +1,8 @@
+INTEGRACIÓN EN TU REPOSITORIO CLONADO
+
+1. Descomprime el ZIP.
+2. Copia el contenido de la carpeta product_service en la raíz de tu repositorio clonado.
+3. Si tu repositorio ya tiene manage.py, config/ o una app con el mismo nombre, no sobrescribas a ciegas: compara primero y conserva los archivos que ya tengan configuración propia.
+4. Crea y activa un entorno virtual, instala requirements.txt y ejecuta las migraciones.
+5. Para el laboratorio Docker, crea manualmente Dockerfile y docker-compose.yml siguiendo la guía de la Semana 14. No se incluyen completos porque la propia guía indica que deben escribirse principalmente de forma manual.
+6. Copia .env.example como .env y cambia las credenciales. No subas .env a GitHub.

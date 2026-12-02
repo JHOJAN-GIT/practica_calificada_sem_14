@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Service | Panel de inventario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">P</span><span>product<span class="brand-light">service</span></span></div>
+    <div class="side-label">ESPACIO DE TRABAJO</div>
+    <a class="nav-link active" href="/"><span class="nav-icon">▦</span> Inventario</a>
+    <a class="nav-link" href="/api/products/" target="_blank"><span class="nav-icon">⌘</span> API de productos</a>
+    <a class="nav-link" href="/health/" target="_blank"><span class="nav-icon">◉</span> Estado del servicio</a>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span>Servicio local</span><small>v1.0.0</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">GESTIÓN DE DATOS</div><h1>Inventario de productos</h1></div>
+      <div class="top-actions"><span class="api-pill"><i></i> API conectada</span><div class="avatar">PS</div></div>
+    </header>
+
+    <section class="welcome">
+      <div><div class="welcome-kicker">PANEL DE CONTROL</div><h2>Todo tu inventario,<br><em>en un solo lugar.</em></h2>
+      <p>Administra productos, controla existencias y consulta la información de tu servicio.</p></div>
+      <div class="welcome-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-cube">P</div><span class="art-tag">PRODUCT DATA</span></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card"><div class="stat-top"><span>Total de productos</span><span class="stat-icon purple">▦</span></div><strong id="totalProducts">—</strong><small>Registros en el catálogo</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Unidades disponibles</span><span class="stat-icon green">↗</span></div><strong id="totalStock">—</strong><small>Stock acumulado</small></article>
+      <article class="stat-card"><div class="stat-top"><span>Valor del inventario</span><span class="stat-icon amber">S/</span></div><strong id="inventoryValue">—</strong><small>Precio × unidades</small></article>
+    </section>
+
+    <section class="content-card">
+      <div class="section-heading"><div><div class="eyebrow">CATÁLOGO</div><h3>Productos registrados</h3></div>
+        <button class="primary-btn" id="newProductBtn"><span>＋</span> Nuevo producto</button>
+      </div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar por nombre o categoría..."></label>
+        <span class="result-count" id="resultCount">Cargando registros...</span></div>
+      <div class="table-wrap"><table><thead><tr><th>PRODUCTO</th><th>CATEGORÍA</th><th>PRECIO</th><th>STOCK</th><th>ESTADO</th><th></th></tr></thead><tbody id="productsBody"><tr><td colspan="6" class="empty">Cargando productos...</td></tr></tbody></table></div>
+      <div class="table-footer"><span id="tableFooter">Conectando con /api/products/</span><button class="text-btn" id="refreshBtn">Actualizar lista ↻</button></div>
+    </section>
+    <footer>PRODUCT SERVICE <span>·</span> Django REST Framework <span>·</span> PostgreSQL ready</footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow">CATÁLOGO DE PRODUCTOS</div><h3 id="modalTitle">Nuevo producto</h3></div><button class="close-btn" id="closeModal" aria-label="Cerrar">×</button></div>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <label>Nombre del producto<input id="productName" maxlength="120" required placeholder="Ej. Monitor LED 24 pulgadas"></label>
+        <div class="form-grid"><label>Precio (S/)<input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+        <label>Stock disponible<input id="productStock" type="number" min="0" step="1" required placeholder="0"></label></div>
+        <label>Categoría<select id="productCategory"><option value="electronics">Electrónica</option><option value="office">Oficina</option><option value="home">Hogar</option><option value="other">Otros</option></select></label>
+        <div class="form-error" id="formError"></div>
+        <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancelar</button><button class="primary-btn" type="submit" id="saveBtn">Guardar producto</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
