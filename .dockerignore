@@ -1,13 +1,45 @@
-__pycache__
-*.py[cod]
-*.sqlite3
-.env
+# Entornos virtuales Python — nunca copiar al contenedor
 .venv
 venv
+env
+
+# Caché de bytecode — se regenera automáticamente dentro del contenedor
+__pycache__
+*.py[cod]
+*.pyo
+
+# Base de datos local de desarrollo
+*.sqlite3
+db.sqlite3
+
+# Secretos y configuración local — NUNCA en la imagen
+.env
+
+# Control de versiones
 .git
 .gitignore
+.gitattributes
+
+# Editores e IDEs
 .vscode
 .idea
-staticfiles
-media
+*.swp
+*.swo
+
+# Archivos estáticos recolectados (se generan durante el build con collectstatic)
+staticfiles/
+media/
+
+# Artefactos de pruebas
 .pytest_cache
+.coverage
+htmlcov/
+coverage.xml
+
+# Documentación y archivos del proyecto no necesarios en runtime
+*.md
+docs/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

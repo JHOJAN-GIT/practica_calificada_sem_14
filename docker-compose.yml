@@ -1,0 +1,73 @@
+# Docker Compose v2 — orquestación de servicios para desarrollo local
+# Servicios: web (Django + Gunicorn) y db (PostgreSQL 15)
+# Las credenciales se leen desde el archivo .env — nunca hardcodeadas aquí.
+
+services:
+
+  # -------------------------------------------------------------------------
+  # db — base de datos PostgreSQL 15
+  # La DB NO expone su puerto al host (seguridad: solo accesible en red interna)
+  # -------------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Volumen persistente: los datos sobreviven a reinicios del contenedor
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend_net
+    # Healthcheck nativo de PostgreSQL: verifica que la DB acepte conexiones
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # -------------------------------------------------------------------------
+  # web — aplicación Django con Gunicorn
+  # Espera a que db esté healthy antes de arrancar (evita errores de conexión)
+  # -------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      # Puerto dinámico del host : puerto del contenedor (permite --scale)
+      - "8000-8001:8000"
+    environment:
+      # Django
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: ${DJANGO_DEBUG}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+      # Base de datos — el host es el nombre del servicio "db" (red interna)
+      POSTGRES_HOST: db
+      POSTGRES_PORT: ${POSTGRES_PORT}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend_net
+    # El comando ejecuta migraciones y luego inicia Gunicorn
+    # Esto garantiza que la DB esté lista y el esquema actualizado en cada arranque
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60 --access-logfile - --error-logfile -"
+
+# Volúmenes nombrados — persisten aunque se borre y recree el contenedor db
+volumes:
+  postgres_data:
+
+# Red interna — web y db se comunican por nombre de servicio
+# La DB no es accesible desde fuera de esta red
+networks:
+  backend_net:
+    driver: bridge
